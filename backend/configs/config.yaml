@@ -1,0 +1,62 @@
+# TimesFM/Chronos zero-shot forecasting benchmark config
+seed: 42
+
+datasets:
+  co2:
+    name: "CO2 Mauna Loa"
+    path: "/home/duck/PycharmProjects/CO2_forecast_pytorch/backend/data/co2-ppm-mauna-loa-1958_03-2016_09.csv"
+    value_col: "Interpolated"
+    freq: 1            # TimesFM freq code: 0=high (hourly/daily/minutely), 1=med (monthly/weekly), 2=low (yearly/quarterly)
+    horizon: 12
+    context: 240
+  aus_temp:
+    name: "Australian Temperature"
+    path: "/home/duck/PycharmProjects/australian-temperature-forecast/backend/data/australian_temperature_data.csv"
+    value_col: "Temperature"
+    freq: 0
+    horizon: 30
+    context: 2048
+  bike:
+    name: "Bike Demand"
+    path: "/home/duck/PycharmProjects/bike-forecast-pytorch/backend/data/train.csv"
+    value_col: "count"
+    timestamp_col: "datetime"
+    covariate_cols: ["temp", "humidity", "windspeed", "holiday", "workingday", "season", "weather"]
+    multi_target: ["count", "casual", "registered"]
+    freq: 0
+    horizon: 24
+    context: 200
+  sales:
+    name: "Walmart Sales (Store 1)"
+    path: "/home/duck/PycharmProjects/forecasting_arima/backend/sales.csv"
+    value_col: "Weekly_Sales"
+    filter: {Store: 1}
+    freq: 2
+    horizon: 8
+    context: 52
+
+models:
+  chronos_bolt_small:
+    type: chronos
+    repo: "amazon/chronos-bolt-small"
+    dtype: bfloat16
+  chronos_2:
+    type: chronos
+    repo: "amazon/chronos-2"
+    dtype: bfloat16
+  timesfm_2_0_500m:
+    type: timesfm
+    repo: "google/timesfm-2.0-500m-pytorch"
+    num_layers: 50
+    context_len: 2048
+
+evaluation:
+  metrics: ["MAE", "RMSE", "MAPE", "SMAPE"]
+  walk_forward:
+    n_folds: 10
+    step: 12
+
+api:
+  host: "0.0.0.0"
+  port: 8088
+  device: "cuda"
